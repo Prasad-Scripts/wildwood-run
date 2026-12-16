@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>FOREST DRIVE</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Forest Drive 3D Game"></canvas>
+
+      <!-- Gameplay HUD -->
+      <div id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-left">
+          <div class="stat-pill">
+            <span class="stat-label">SCORE</span>
+            <span id="hud-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-pill speed-pill">
+            <span id="hud-speed" class="stat-value speed-value">108</span>
+            <span class="stat-label">KM/H</span>
+          </div>
+          <div id="hud-bonus" class="bonus-toast hidden">+10</div>
+        </div>
+
+        <div class="hud-center">
+          <div class="level-pill">
+            <div class="level-row">
+              <span id="hud-level" class="level-tag">LVL 1 &middot; FOREST</span>
+              <span id="hud-timer" class="timer-value">0:20</span>
+            </div>
+            <div class="timer-track">
+              <div id="hud-timer-bar" class="timer-fill"></div>
+            </div>
+          </div>
+          <div id="hud-flight-pill" class="flight-pill hidden">FLIGHT MODE</div>
+          <div id="hud-alien-pill" class="alien-pill hidden"></div>
+          <div id="hud-cam-pill" class="cam-pill hidden"></div>
+          <div id="hud-unlock-banner" class="unlock-banner hidden"></div>
+        </div>
+
+        <div class="hud-right">
+          <div class="stat-pill">
+            <span class="stat-label">BEST</span>
+            <span id="hud-best" class="stat-value">0</span>
+          </div>
+          <button
+            id="btn-camera"
+            class="icon-btn"
+            type="button"
+            aria-label="Change camera angle"
+            title="Change camera angle (C)"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </button>
+          <button
+            id="btn-hud-mute"
+            class="icon-btn"
+            type="button"
+            aria-label="Toggle sound"
+            title="Toggle sound"
+          ></button>
+          <button
+            id="btn-pause"
+            class="icon-btn"
+            type="button"
+            aria-label="Pause game"
+            title="Pause (ESC)"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1" />
+              <rect x="14" y="5" width="4" height="14" rx="1" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Action Buttons (Mobile + Mouse) -->
+      <button id="btn-fire" class="action-btn fire-btn hidden" type="button" aria-label="Fire weapons">
+        FIRE
+      </button>
+      <div id="right-actions" class="right-actions hidden">
+        <button id="btn-boost" class="action-btn boost-btn" type="button" aria-label="Turbo speed boost">
+          SPEED
+        </button>
+        <button id="btn-jump" class="action-btn jump-btn" type="button" aria-label="Jump or land">
+          JUMP
+        </button>
+      </div>
+
+      <!-- Main Menu -->
+      <div id="menu-screen" class="overlay">
+        <div class="card menu-card">
+          <p class="eyebrow">ENDLESS 3D DRIVE</p>
+          <h1 class="game-title">FOREST DRIVE</h1>
+          <div class="best-badge">
+            <span class="best-badge-label">BEST SCORE</span>
+            <span id="menu-best-score" class="best-badge-value">0</span>
+          </div>
+
+          <div class="garage-box">
+            <button
+              id="btn-prev-vehicle"
+              class="garage-arrow"
+              type="button"
+              aria-label="Previous vehicle"
+            >
+              &#8249;
+            </button>
+            <div class="garage-info">
+              <div id="vehicle-name" class="vehicle-name">Forest Cruiser</div>
+              <div id="vehicle-meta" class="vehicle-meta">CAR &middot; All-terrain starter SUV</div>
+              <div id="vehicle-lock-badge" class="vehicle-status unlocked">UNLOCKED</div>
+            </div>
+            <button
+              id="btn-next-vehicle"
+              class="garage-arrow"
+              type="button"
+              aria-label="Next vehicle"
+            >
+              &#8250;
+            </button>
+          </div>
+
+          <div class="actions">
+            <button id="btn-play" class="btn btn-primary" type="button">Play</button>
+          </div>
+          <div class="menu-footer">
+            <p class="instructions">
+              Steer: <strong>A / D</strong> or <strong>Arrows</strong> &middot; Turbo Speed: <strong>Shift / E</strong><br />
+              Jump / Come Down from Air: <strong>Space</strong> &middot; Camera: <strong>C</strong><br />
+              Fire Color Plasma: <strong>F / Click</strong> &middot; Watch out for <strong>Aliens</strong>!
+            </p>
+            <button id="btn-menu-mute" class="btn btn-ghost btn-small" type="button">
+              Sound: On
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Screen -->
+      <div id="pause-screen" class="overlay hidden">
+        <div class="card">
+          <h2 class="screen-title">PAUSED</h2>
+          <div class="actions">
+            <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+            <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart</button>
+            <button id="btn-pause-menu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Screen -->
+      <div id="gameover-screen" class="overlay hidden">
+        <div class="card">
+          <h2 class="screen-title gameover-title">GAME OVER</h2>
+          <div id="new-record-pill" class="record-pill hidden">NEW BEST SCORE</div>
+          <div class="score-summary">
+            <div class="summary-item">
+              <span class="summary-label">FINAL SCORE</span>
+              <span id="gameover-score" class="summary-value">0</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-item">
+              <span class="summary-label">BEST SCORE</span>
+              <span id="gameover-best" class="summary-value">0</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-item">
+              <span class="summary-label">LEVEL</span>
+              <span id="gameover-level" class="summary-value">1</span>
+            </div>
+          </div>
+          <div id="gameover-unlocks" class="gameover-unlocks hidden"></div>
+          <div class="actions">
+            <button id="btn-restart" class="btn btn-primary" type="button">Restart</button>
+            <button id="btn-gameover-menu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
